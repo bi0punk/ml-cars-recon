@@ -56,7 +56,10 @@ flowchart LR
 |-------------------|------------------------------------------------------------------------|
 | `common/cli.py`   | Grupos de argparse (cámara/detección/ROI) + resolución a configs        |
 | `common/config.py`| `CameraConfig`, `DetectionConfig`, `ROIConfig`, `env_value`, constantes |
-| `common/frames.py`| `FrameGrabberLatest`, `FrameGrabberBuffer` (backoff), `best_frame`      |
+| `common/frames.py`| Fachada histórica: reexporta grabbers y `best_frame`                       |
+| `common/grabbers.py`| `FrameGrabberLatest`, `FrameGrabberBuffer`: captura y reconexión con backoff |
+| `common/sharpness.py`| `best_frame` y métrica de nitidez para el pre-roll                     |
+| `common/preroll.py`| Núcleo compartido de captura pre-roll, filtro de carretera y guardado  |
 | `common/detector.py` | `VehicleDetector`: ROI, `infer_every_n`, `device`/`imgsz`/`half`, margen y `box_filter` |
 | `common/geometry.py` | `box_inside_roi`, `compute_roi`, polígonos de carretera              |
 
@@ -82,7 +85,10 @@ ml-cars-recon/
 │   ├── utils.py                      # FFmpeg low-latency, JPEG, nitidez, StableTrigger
 │   ├── rtsp.py                       # Builders de URLs RTSP (streaming/ISAPI, transport)
 │   ├── isapi.py                      # Snapshot vía ISAPI (Digest auth, sesión reusable)
-│   ├── frames.py                     # Grabbers (latest + buffer pre-roll) + best_frame
+│   ├── frames.py                     # Fachada histórica de grabbers + best_frame
+│   ├── grabbers.py                   # Captura RTSP en hilo + reconexión con backoff
+│   ├── sharpness.py                  # Métricas de nitidez y selección del mejor frame
+│   ├── preroll.py                    # Núcleo compartido de captura pre-roll
 │   ├── detector.py                   # VehicleDetector: inferencia YOLO + snapshot ISAPI
 │   ├── lanes.py                      # Detector de carriles parametrizable
 │   └── geometry.py                   # ROI, bounding boxes y polígonos
